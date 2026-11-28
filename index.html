@@ -378,6 +378,18 @@ textarea{min-height:92px;resize:vertical}
 .gm-k.w{max-width:72px;flex:1.6 1 0;font-size:11px;letter-spacing:.06em}
 .gm-k.s0{background:var(--t-grey);opacity:.55}.gm-k.s1{background:var(--t-orange);color:var(--t-dark)}.gm-k.s2{background:var(--t-green);color:var(--t-dark)}
 .gm-end{text-align:center;padding:6px 0 0}
+.gm-top{max-width:560px;margin:16px auto 0;border:1px solid var(--line2);background:var(--raise)}
+.gm-top-h{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line2)}
+.gm-top-h b{font:600 11px/1 var(--f-disp);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.gm-top-all{border:0;background:transparent;color:var(--cyan);font:500 11px/1 var(--f-mono);cursor:pointer;padding:2px 0}
+.gm-top-r{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:3px 8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+.gm-top-r:last-child{border-bottom:0}
+.gm-top-r.me{background:color-mix(in srgb,var(--cyan) 8%,transparent)}
+.gm-top-r .md{font-size:17px;line-height:1;text-align:center}
+.gm-top-r .nk{font:600 13.5px/1.2 var(--f-disp);letter-spacing:.03em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gm-top-r .st{font:500 11px/1 var(--f-mono);color:var(--dim);white-space:nowrap}
+.gm-top-r q{grid-column:2/-1;font-size:12.5px;line-height:1.35;color:var(--ink);opacity:.85;quotes:"“" "”";overflow-wrap:anywhere;border-left:2px solid var(--accent);padding-left:8px}
+@media (max-width:520px){.gm-top-r{grid-template-columns:24px minmax(0,1fr)}.gm-top-r .st{grid-column:2}}
 .gm-score{font:700 26px/1.2 var(--f-disp);letter-spacing:.06em;color:var(--ink);margin:4px 0 2px}
 .gm-sub{color:var(--dim);font-size:13px;margin:0 0 12px}
 .gm-words{display:flex;justify-content:center;gap:8px;margin:0 0 14px;flex-wrap:wrap}
@@ -494,7 +506,7 @@ textarea{min-height:92px;resize:vertical}
   <div class="brand">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg>
     <h1>Kelime Avcısı</h1>
-    <span class="ver" title="Son güncelleme: 28 Kasım 2026 16:16">v1.73</span>
+    <span class="ver" title="Son güncelleme: 29 Kasım 2026 00:02">v1.74</span>
   </div>
   <div class="today">
     <div><span class="lbl">Tarih</span><span class="val date" id="dDate">—</span></div>
@@ -600,7 +612,7 @@ textarea{min-height:92px;resize:vertical}
   </section>
 </div>
 <footer class="foot">
-  <span>Kelime Avcısı <b>v1.73</b></span><span class="dotsep">·</span><span>Son güncelleme 28 Kasım 2026 16:16</span><span class="dotsep">·</span><a href="https://github.com/baqiKk/kelime-avcisi" target="_blank" rel="noopener">Kaynak kod</a>
+  <span>Kelime Avcısı <b>v1.74</b></span><span class="dotsep">·</span><span>Son güncelleme 29 Kasım 2026 00:02</span><span class="dotsep">·</span><a href="https://github.com/baqiKk/kelime-avcisi" target="_blank" rel="noopener">Kaynak kod</a>
 </footer>
 
 <div class="gm" id="gm" hidden role="dialog" aria-modal="true" aria-labelledby="gmT">
@@ -614,6 +626,7 @@ textarea{min-height:92px;resize:vertical}
         <p class="gm-msg" id="gmMsg" role="status"></p>
         <div class="gm-leg"><span><i class="s2"></i>doğru yerde</span><span><i class="s1"></i>kelimede var</span><span><i class="s0"></i>kelimede yok</span></div>
         <div class="gm-kb" id="gmKb"></div>
+        <div class="gm-top" id="gmTop" hidden></div>
       </div>
       <div class="gm-end" id="gmEnd" hidden></div>
     </div>
@@ -1667,7 +1680,17 @@ async function loadLb(){
     c.from("ka_launches").select("id,player,nick,created_at").eq("day",day).order("created_at",{ascending:false})]);
   if(a.data&&a.data.some(x=>x.player===pid)) await loadMe();
   LB.scores=a.data||[]; LB.msgs={}; (b.data||[]).forEach(m=>LB.msgs[m.player]=m.body); LB.launches=l.data||[];
-  renderLb();
+  renderLb(); renderTop();
+}
+// oynarken klavyenin altında günün ilk 3'ü ve mesajları
+function renderTop(){
+  const el=$("gmTop"); if(!el)return; const sc=LB.scores.slice(0,3);
+  if(!sc.length){el.hidden=true;return}
+  const lp=new Set(LB.launches.map(x=>x.player)), med=["🥇","🥈","🥉"];
+  el.hidden=false;
+  el.innerHTML=`<div class="gm-top-h"><b>Günün ilk 3'ü</b><button type="button" class="gm-top-all">Tüm sıralama ›</button></div>`+sc.map((x,i)=>{const m=LB.msgs[x.player];
+    return`<div class="gm-top-r${x.player===pid?" me":""}"><span class="md">${med[i]}</span><span class="nk">${esc(x.nick)}${lp.has(x.player)?" 🚀":""}</span><span class="st">${x.solved}/2 · ${x.guesses} tahmin · ${fmtT(x.secs)}</span>${m?`<q>${esc(m)}</q>`:""}</div>`}).join("");
+  el.querySelector(".gm-top-all").onclick=()=>setTab("lb");
 }
 function renderLb(){
   const list=$("lbList"), sc=LB.scores, lp=new Set(LB.launches.map(x=>x.player));
@@ -1718,9 +1741,9 @@ async function watchRockets(){
   const {data}=await c.from("ka_launches").select("id,player,nick").eq("day",day).order("created_at",{ascending:false}).limit(1);
   const last=data&&data[0]; if(last&&!seen().includes(last.id)){markSeen(last.id); const m=await c.from("ka_messages").select("body").eq("day",day).eq("player",last.player).maybeSingle(); setTimeout(()=>playRocket(last.nick,m.data&&m.data.body,last.player===pid),1200)}
   c.channel("ka-live").on("postgres_changes",{event:"INSERT",schema:"public",table:"ka_launches"},async p=>{const x=p.new;if(!x||x.day!==day||seen().includes(x.id))return;markSeen(x.id);
-      const m=await c.from("ka_messages").select("body").eq("day",day).eq("player",x.player).maybeSingle(); playRocket(x.nick,m.data&&m.data.body,x.player===pid); if(!gm.hidden&&tab==="lb")loadLb()})
-    .on("postgres_changes",{event:"*",schema:"public",table:"ka_scores"},()=>{if(!gm.hidden&&tab==="lb")loadLb()})
-    .on("postgres_changes",{event:"*",schema:"public",table:"ka_messages"},()=>{if(!gm.hidden&&tab==="lb")loadLb()}).subscribe();
+      const m=await c.from("ka_messages").select("body").eq("day",day).eq("player",x.player).maybeSingle(); playRocket(x.nick,m.data&&m.data.body,x.player===pid); if(!gm.hidden)loadLb()})
+    .on("postgres_changes",{event:"*",schema:"public",table:"ka_scores"},()=>{if(!gm.hidden)loadLb()})
+    .on("postgres_changes",{event:"*",schema:"public",table:"ka_messages"},()=>{if(!gm.hidden)loadLb()}).subscribe();
 }
 // --- aç/kapat, sekmeler ---
 function setTab(t){tab=t;document.querySelectorAll(".gm-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));$("gmPlay").hidden=t!=="play";$("gmLb").hidden=t!=="lb";$("gmAdm").hidden=t!=="adm";if(t==="lb")loadLb();if(t==="adm")renderAdmin()}
@@ -1787,7 +1810,7 @@ async function renderAdmin(){
 function confirm2(bt,txt){if(bt.dataset.ok==="1")return true;const o=bt.textContent;bt.dataset.ok="1";bt.textContent=txt;setTimeout(()=>{bt.dataset.ok="";bt.textContent=o},3000);return false}
 document.querySelectorAll(".gm-tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 let lastFocus=null;
-function open(t){lastFocus=document.activeElement;gm.hidden=false;document.body.style.overflow="hidden";render();setTab(t||(done()&&G.sent?"lb":"play"));$("gmX").focus()}
+function open(t){lastFocus=document.activeElement;gm.hidden=false;document.body.style.overflow="hidden";render();setTab(t||(done()&&G.sent?"lb":"play"));if(tab!=="lb")loadLb();$("gmX").focus()}
 function close(){gm.hidden=true;document.body.style.overflow="";if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 $("gameBtn").onclick=()=>open(); $("gmX").onclick=close; gm.addEventListener("click",e=>{if(e.target===gm)close()});
 window.kaOyun={open}; if(/[?&]debug\b/.test(location.search)) window.kaOyun.words=()=>WORDS.slice();
