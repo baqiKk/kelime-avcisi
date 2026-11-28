@@ -378,6 +378,18 @@ textarea{min-height:92px;resize:vertical}
 .gm-k.w{max-width:72px;flex:1.6 1 0;font-size:11px;letter-spacing:.06em}
 .gm-k.s0{background:var(--t-grey);opacity:.55}.gm-k.s1{background:var(--t-orange);color:var(--t-dark)}.gm-k.s2{background:var(--t-green);color:var(--t-dark)}
 .gm-end{text-align:center;padding:6px 0 0}
+.rp{display:inline-grid;place-items:center;vertical-align:middle;width:22px;height:22px;margin-left:6px;padding:0;border:1px solid transparent;background:transparent;color:var(--faint);cursor:pointer;opacity:.7}
+.rp:hover,.rp:focus-visible{color:var(--t-orange);border-color:var(--line2);opacity:1}
+.rp.sent{color:var(--t-orange);opacity:1;cursor:default}
+.rp-box{grid-column:1/-1;margin-top:6px;padding:10px;border:1px solid var(--t-orange);background:color-mix(in srgb,var(--t-orange) 7%,var(--solid));text-align:left;white-space:normal}
+.rp-box p{margin:0 0 8px;font-size:13px;color:var(--ink)}
+.rp-rs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.rp-rs label{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;margin:0;border:1px solid var(--line2);font:500 12.5px/1.2 var(--f-body,inherit);text-transform:none;letter-spacing:0;color:var(--ink);cursor:pointer}
+.rp-rs label:has(input:checked){border-color:var(--t-orange);background:color-mix(in srgb,var(--t-orange) 14%,transparent)}
+.rp-rs input{accent-color:var(--t-orange);margin:0}
+.rp-in{width:100%;box-sizing:border-box;border:1px solid var(--line2);background:var(--raise);color:var(--ink);padding:8px 9px;font-size:13px;border-radius:0;margin-bottom:8px}
+.rp-acts{display:flex;gap:6px}.rp-acts .btn{height:32px;padding:0 14px}
+.rp-n{margin:6px 0 0!important;font-size:12px!important;color:var(--dim)!important}
 .gm-top{max-width:560px;margin:16px auto 0;border:1px solid var(--line2);background:var(--raise)}
 .gm-top-h{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line2)}
 .gm-top-h b{font:600 11px/1 var(--f-disp);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
@@ -506,7 +518,7 @@ textarea{min-height:92px;resize:vertical}
   <div class="brand">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg>
     <h1>Kelime Avcısı</h1>
-    <span class="ver" title="Son güncelleme: 29 Kasım 2026 00:02">v1.74</span>
+    <span class="ver" title="Son güncelleme: 29 Kasım 2026 00:08">v1.75</span>
   </div>
   <div class="today">
     <div><span class="lbl">Tarih</span><span class="val date" id="dDate">—</span></div>
@@ -612,7 +624,7 @@ textarea{min-height:92px;resize:vertical}
   </section>
 </div>
 <footer class="foot">
-  <span>Kelime Avcısı <b>v1.74</b></span><span class="dotsep">·</span><span>Son güncelleme 29 Kasım 2026 00:02</span><span class="dotsep">·</span><a href="https://github.com/baqiKk/kelime-avcisi" target="_blank" rel="noopener">Kaynak kod</a>
+  <span>Kelime Avcısı <b>v1.75</b></span><span class="dotsep">·</span><span>Son güncelleme 29 Kasım 2026 00:08</span><span class="dotsep">·</span><a href="https://github.com/baqiKk/kelime-avcisi" target="_blank" rel="noopener">Kaynak kod</a>
 </footer>
 
 <div class="gm" id="gm" hidden role="dialog" aria-modal="true" aria-labelledby="gmT">
@@ -1682,6 +1694,36 @@ async function loadLb(){
   LB.scores=a.data||[]; LB.msgs={}; (b.data||[]).forEach(m=>LB.msgs[m.player]=m.body); LB.launches=l.data||[];
   renderLb(); renderTop();
 }
+// --- oyuncu bildirme: ⚠ simgesi, sebep seç, e-posta olarak yöneticiye gider ---
+const RP_ICON='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3.2 22 20.5H2L12 3.2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.25" fill="currentColor"/></svg>';
+const rpDone=p=>(S.get("ka_rep",{})[day]||[]).includes(p);
+const rpBtn=x=>`<button class="rp${rpDone(x.player)?" sent":""}" type="button" data-rp="${x.player}" title="${rpDone(x.player)?"Bildirildi":"Bildir"}" aria-label="${esc(x.nick)} adlı oyuncuyu bildir">${RP_ICON}</button>`;
+function openReport(btn){
+  const p=btn.dataset.rp, row=btn.closest("li,.gm-top-r"); if(!row)return;
+  const old=document.querySelector(".rp-box"); if(old){const same=old.dataset.p===p;old.remove();if(same)return}
+  const x=LB.scores.find(s=>s.player===p); if(!x)return; const msg=LB.msgs[p];
+  const box=document.createElement("div"); box.className="rp-box"; box.dataset.p=p;
+  if(rpDone(p)){box.innerHTML=`<p>Bu oyuncuyu bugün zaten bildirdin, teşekkürler.</p>`;row.appendChild(box);return}
+  const R=["Küfürlü / uygunsuz ad","Küfürlü / uygunsuz mesaj","Hile şüphesi","Diğer"];
+  box.innerHTML=`<p><b>${esc(x.nick)}</b> adlı oyuncuyu bildir</p>
+    <div class="rp-rs" role="radiogroup" aria-label="Bildirme sebebi">${R.map((r,i)=>`<label><input type="radio" name="rpr" value="${r}"${i===(msg?1:0)?" checked":""}>${r}</label>`).join("")}</div>
+    <input class="rp-in" maxlength="200" placeholder="İstersen kısa bir not ekle">
+    <div class="rp-acts"><button class="btn bad" type="button" data-go>Bildir</button><button class="btn" type="button" data-x>Vazgeç</button></div><p class="rp-n" role="status"></p>`;
+  row.appendChild(box); box.querySelector("[data-x]").onclick=()=>box.remove();
+  box.querySelector("[data-go]").onclick=async()=>{const n=box.querySelector(".rp-n"),go=box.querySelector("[data-go]");
+    if(!FEEDBACK_KEY){n.textContent="Bildirim kutusu henüz bağlanmadı.";return}
+    const why=(box.querySelector("input[name=rpr]:checked")||{}).value||"Diğer", note=box.querySelector(".rp-in").value.trim();
+    go.disabled=true; n.textContent="Gönderiliyor…";
+    const rank=LB.scores.indexOf(x)+1, url=(location.protocol.startsWith("http")?location.origin+location.pathname:"https://baqikk.github.io/kelime-avcisi/")+"#admin";
+    const text=`Oyuncu bildirimi\n\nBildirilen: ${x.nick}\nSebep: ${why}${note?`\nNot: ${note}`:""}\nSıra: ${rank}. · ${x.solved}/2 · ${x.guesses} tahmin · ${fmtT(x.secs)}${msg?`\nMesajı: "${msg}"`:""}\nOyuncu kimliği: ${p}\nGün: ${day}\n\nBildiren: ${S.get("ka_nick","")||"(adsız)"} · ${pid}\n\nYönetim paneli: ${url}`;
+    try{const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
+        body:JSON.stringify({access_key:FEEDBACK_KEY,subject:`Kelime Avcısı · bildirim: ${x.nick} (${why})`,from_name:"Kelime Avcısı",message:text})});
+      const j=await r.json().catch(()=>({}));if(!r.ok||j.success===false)throw 0;
+      const H=S.get("ka_rep",{});H[day]=[...(H[day]||[]),p];Object.keys(H).forEach(d=>{if(d<day)delete H[d]});S.set("ka_rep",H);
+      box.innerHTML=`<p>Teşekkürler, bildirimin yöneticiye iletildi.</p>`;document.querySelectorAll(`[data-rp="${p}"]`).forEach(b=>{b.classList.add("sent");b.title="Bildirildi"});setTimeout(()=>box.remove(),2600)}
+    catch(e){go.disabled=false;n.textContent="Gönderilemedi, birazdan tekrar dene."}};
+}
+gm.addEventListener("click",e=>{const b=e.target.closest("[data-rp]");if(b){e.preventDefault();openReport(b)}});
 // oynarken klavyenin altında günün ilk 3'ü ve mesajları
 function renderTop(){
   const el=$("gmTop"); if(!el)return; const sc=LB.scores.slice(0,3);
@@ -1689,14 +1731,14 @@ function renderTop(){
   const lp=new Set(LB.launches.map(x=>x.player)), med=["🥇","🥈","🥉"];
   el.hidden=false;
   el.innerHTML=`<div class="gm-top-h"><b>Günün ilk 3'ü</b><button type="button" class="gm-top-all">Tüm sıralama ›</button></div>`+sc.map((x,i)=>{const m=LB.msgs[x.player];
-    return`<div class="gm-top-r${x.player===pid?" me":""}"><span class="md">${med[i]}</span><span class="nk">${esc(x.nick)}${lp.has(x.player)?" 🚀":""}</span><span class="st">${x.solved}/2 · ${x.guesses} tahmin · ${fmtT(x.secs)}</span>${m?`<q>${esc(m)}</q>`:""}</div>`}).join("");
+    return`<div class="gm-top-r${x.player===pid?" me":""}"><span class="md">${med[i]}</span><span class="nk">${esc(x.nick)}${lp.has(x.player)?" 🚀":""}${x.player===pid?"":rpBtn(x)}</span><span class="st">${x.solved}/2 · ${x.guesses} tahmin · ${fmtT(x.secs)}</span>${m?`<q>${esc(m)}</q>`:""}</div>`}).join("");
   el.querySelector(".gm-top-all").onclick=()=>setTab("lb");
 }
 function renderLb(){
   const list=$("lbList"), sc=LB.scores, lp=new Set(LB.launches.map(x=>x.player));
   if(!sc.length){list.innerHTML=`<li class="lb-empty" style="display:block">Bugün henüz kimse bitirmedi. İlk sen ol!</li>`}
   else{let rank=0,prev=null;list.innerHTML=sc.map((s,i)=>{const key=s.solved+"|"+s.guesses+"|"+s.secs;if(key!==prev){rank=i+1;prev=key}
-    const m=LB.msgs[s.player];return`<li class="${rank===1?"top":""}${s.player===pid?" me":""}"><span class="r">${rank===1?"🏆":rank}</span><span class="n">${esc(s.nick)}${lp.has(s.player)?"<em>🚀</em>":""}${s.player===pid?' <em style="color:var(--cyan)">sen</em>':""}</span><span class="st">${s.solved}/2 · ${s.guesses} · ${fmtT(s.secs)}</span>${m?`<span class="m">${esc(m)}</span>`:""}</li>`}).join("")}
+    const m=LB.msgs[s.player];return`<li class="${rank===1?"top":""}${s.player===pid?" me":""}"><span class="r">${rank===1?"🏆":rank}</span><span class="n">${esc(s.nick)}${lp.has(s.player)?"<em>🚀</em>":""}${s.player===pid?' <em style="color:var(--cyan)">sen</em>':rpBtn(s)}</span><span class="st">${s.solved}/2 · ${s.guesses} · ${fmtT(s.secs)}</span>${m?`<span class="m">${esc(m)}</span>`:""}</li>`}).join("")}
   const myI=sc.findIndex(s=>s.player===pid); const mine=$("lbMine");
   $("lbNote").textContent=`${sc.length} oyuncu · ilk 10 mesaj bırakabilir · 1. olan roketi fırlatır`;
   if(myI<0){mine.hidden=true;return}
