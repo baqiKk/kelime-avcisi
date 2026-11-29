@@ -518,7 +518,7 @@ textarea{min-height:92px;resize:vertical}
   <div class="brand">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg>
     <h1>Kelime Avcısı</h1>
-    <span class="ver" title="Son güncelleme: 29 Kasım 2026 00:08">v1.75</span>
+    <span class="ver" title="Son güncelleme: 29 Kasım 2026 11:22">v1.76</span>
   </div>
   <div class="today">
     <div><span class="lbl">Tarih</span><span class="val date" id="dDate">—</span></div>
@@ -624,7 +624,7 @@ textarea{min-height:92px;resize:vertical}
   </section>
 </div>
 <footer class="foot">
-  <span>Kelime Avcısı <b>v1.75</b></span><span class="dotsep">·</span><span>Son güncelleme 29 Kasım 2026 00:08</span><span class="dotsep">·</span><a href="https://github.com/baqiKk/kelime-avcisi" target="_blank" rel="noopener">Kaynak kod</a>
+  <span>Kelime Avcısı <b>v1.76</b></span><span class="dotsep">·</span><span>Son güncelleme 29 Kasım 2026 11:22</span><span class="dotsep">·</span><a href="https://github.com/baqiKk/kelime-avcisi" target="_blank" rel="noopener">Kaynak kod</a>
 </footer>
 
 <div class="gm" id="gm" hidden role="dialog" aria-modal="true" aria-labelledby="gmT">
@@ -1738,7 +1738,7 @@ function renderLb(){
   const list=$("lbList"), sc=LB.scores, lp=new Set(LB.launches.map(x=>x.player));
   if(!sc.length){list.innerHTML=`<li class="lb-empty" style="display:block">Bugün henüz kimse bitirmedi. İlk sen ol!</li>`}
   else{let rank=0,prev=null;list.innerHTML=sc.map((s,i)=>{const key=s.solved+"|"+s.guesses+"|"+s.secs;if(key!==prev){rank=i+1;prev=key}
-    const m=LB.msgs[s.player];return`<li class="${rank===1?"top":""}${s.player===pid?" me":""}"><span class="r">${rank===1?"🏆":rank}</span><span class="n">${esc(s.nick)}${lp.has(s.player)?"<em>🚀</em>":""}${s.player===pid?' <em style="color:var(--cyan)">sen</em>':rpBtn(s)}</span><span class="st">${s.solved}/2 · ${s.guesses} · ${fmtT(s.secs)}</span>${m?`<span class="m">${esc(m)}</span>`:""}</li>`}).join("")}
+    const m=LB.msgs[s.player];return`<li class="${rank===1?"top":""}${s.player===pid?" me":""}"><span class="r">${rank===1?"🏆":rank}</span><span class="n">${esc(s.nick)}${lp.has(s.player)?"<em>🚀</em>":""}${s.player===pid?' <em style="color:var(--cyan)">sen</em>':rpBtn(s)}</span><span class="st">${s.solved}/2 · ${s.guesses} tahmin · ${fmtT(s.secs)}</span>${m?`<span class="m">${esc(m)}</span>`:""}</li>`}).join("")}
   const myI=sc.findIndex(s=>s.player===pid); const mine=$("lbMine");
   $("lbNote").textContent=`${sc.length} oyuncu · ilk 10 mesaj bırakabilir · 1. olan roketi fırlatır`;
   if(myI<0){mine.hidden=true;return}
@@ -1817,7 +1817,7 @@ async function renderAdmin(){
   const ML={start:"başlangıç",exact:"tam",any:"içinde"};
   box.innerHTML=`<div class="adm-top"><span>Yönetici: <b>${esc(se.session.user.email||"")}</b></span><button class="btn" type="button" id="admOut">Çıkış</button></div>
     <h3 class="adm-h">Bugünün kayıtları · ${(a.data||[]).length}</h3>
-    <ol class="lb adm">${(a.data||[]).map((x,i)=>`<li><span class="r">${i+1}</span><span class="n">${esc(x.nick)}${rk.has(x.player)?"<em>🚀</em>":""}${lk.has(x.player)?' <em title="Adı yönetici belirledi">🔒</em>':""}</span><span class="st">${x.solved}/2 · ${x.guesses} · ${fmtT(x.secs)}</span>${msgs[x.player]!=null?`<span class="m">${esc(msgs[x.player])}</span>`:""}
+    <ol class="lb adm">${(a.data||[]).map((x,i)=>`<li><span class="r">${i+1}</span><span class="n">${esc(x.nick)}${rk.has(x.player)?"<em>🚀</em>":""}${lk.has(x.player)?' <em title="Adı yönetici belirledi">🔒</em>':""}</span><span class="st">${x.solved}/2 · ${x.guesses} tahmin · ${fmtT(x.secs)}</span>${msgs[x.player]!=null?`<span class="m">${esc(msgs[x.player])}</span>`:""}
       <span class="adm-b">${lk.has(x.player)?`<button class="btn" data-a="unlock" data-p="${x.player}">Ad kilidini aç</button>`:""}<button class="btn" data-a="ren" data-p="${x.player}" data-n="${esc(x.nick)}">Adını değiştir</button>${msgs[x.player]!=null?`<button class="btn" data-a="msg" data-p="${x.player}">Mesajı sil</button>`:""}<button class="btn" data-a="del" data-p="${x.player}">Kaydı sil</button><button class="btn bad" data-a="ban" data-p="${x.player}" data-n="${esc(x.nick)}">Banla</button></span></li>`).join("")||'<li class="lb-empty" style="display:block">Bugün kayıt yok.</li>'}</ol>
     <h3 class="adm-h">Banlananlar · ${(bn.data||[]).length}</h3>
     <ol class="lb adm">${(bn.data||[]).map(x=>`<li><span class="r">⛔</span><span class="n">${esc(x.nick||"?")}</span><span class="st">${new Date(x.created_at).toLocaleDateString("tr-TR")}</span><span class="adm-b"><button class="btn" data-a="unban" data-p="${x.player}">Banı kaldır</button></span></li>`).join("")||'<li class="lb-empty" style="display:block">Banlanan yok.</li>'}</ol>
